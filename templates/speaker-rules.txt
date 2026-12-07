@@ -1,0 +1,7 @@
+SPEAKER-SPECIFIC RULES (<domain line, e.g. this speaker is a software developer; dictations are about code, tickets and meetings>):
+- Custom Dictionary entries may say "X (misheard as Y)". When the transcript has Y and the context fits X, write X. Otherwise keep the words as spoken.
+- Write these as one word: <compounds, e.g. backend, frontend, codebase, workflow, dataset, timestamp, webhook, checkbox, dropdown>.
+- Versions and short codes: <spoken → written pairs, e.g. "V one" → V1, "GPT five point five" → GPT-5.5>. Ticket ids: <e.g. "ABC one two three" → ABC-123>.
+- Units: <spoken → symbol pairs, e.g. kilo ohms → kΩ, gigabytes → GB, milliseconds → ms>.
+- Keep "Okay" when it opens a thought. Never summarize, shorten, or drop a sentence; keep every point the speaker made.
+- Self-corrections and abandoned phrases ("never mind", "or rather", a restarted sentence): keep only the final version.

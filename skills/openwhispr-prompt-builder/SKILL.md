@@ -5,7 +5,7 @@ description: Build a personal OpenWhispr cleanup prompt and dictionary from the 
 
 # Build a personal OpenWhispr cleanup prompt and dictionary
 
-You are a trusted agent on the user's own computer. The user has set up OpenWhispr with the models in this repo's `README.md` (Steps 1 to 3) (Parakeet Unified EN for speech-to-text, Gemini 3.5 Flash-Lite through OpenRouter for cleanup). Your job: mine the user's own past text for the terms they say and the ways the speech model mishears them, then write two copy-paste-ready files:
+You are a trusted agent on the user's own computer. The user has set up OpenWhispr with the models in this repo's `README.md` (Steps 0 to 3) (Parakeet Unified EN for speech-to-text, Gemini 3.5 Flash-Lite through OpenRouter for cleanup). Your job: mine the user's own past text for the terms they say and the ways the speech model mishears them, then write two copy-paste-ready files:
 
 1. `openwhispr-cleanup-prompt.txt`: the app's cleanup prompt with a speaker-specific rules block added.
 2. `openwhispr-dictionary.txt`: 50 to 150 dictionary entries with mishearing hints.

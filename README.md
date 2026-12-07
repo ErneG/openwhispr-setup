@@ -6,7 +6,7 @@ Tested with OpenWhispr v1.12.2, macOS on Apple Silicon, English dictation.
 
 ## Quick start
 
-1. Do Steps 1 to 3 below by hand (models and settings).
+1. Do Steps 0 to 3 below by hand (install, models and settings).
 2. Give your coding agent (Claude Code, Codex or similar) this instruction:
    > Clone https://github.com/ErneG/openwhispr-setup and follow `skills/openwhispr-prompt-builder/SKILL.md`.
 
@@ -41,9 +41,24 @@ Cost: about $0.64 per 1000 dictations. Full research, other models tested and me
 
 ## What you need
 
-- OpenWhispr installed (openwhispr.com).
+- A Mac with Apple Silicon (tested). Windows and Linux builds exist but were not tested.
 - About 650 MB of free disk space for the speech model.
 - An OpenRouter account with a few dollars of credit and an API key (openrouter.ai → Keys).
+
+## Step 0: Install OpenWhispr
+
+OpenWhispr is free and open source (MIT): [github.com/OpenWhispr/openwhispr](https://github.com/OpenWhispr/openwhispr), [openwhispr.com](https://openwhispr.com).
+
+1. Install it, one of two ways:
+   - Download the `.dmg` from the [latest release](https://github.com/OpenWhispr/openwhispr/releases/latest) (`OpenWhispr-<version>-arm64.dmg` for Apple Silicon). Open it and drag OpenWhispr to Applications.
+   - Or with Homebrew: `brew install --cask openwhispr`
+2. Start OpenWhispr. The first-run setup asks for two macOS permissions. Allow both:
+   - **Microphone**: to hear you.
+   - **Accessibility**: to paste the text at your cursor. Drag OpenWhispr into System Settings → Privacy & Security → Accessibility, then turn it on.
+3. In the first-run setup, pick any options; Steps 1 to 3 below set the models.
+4. Note your dictation hotkey (Settings → Hotkeys).
+
+Check: in a text field, press the hotkey, say a few words, then press it again (or release it, if you chose hold mode). Text appears.
 
 ## Step 1: Speech to text (local)
 

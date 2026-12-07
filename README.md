@@ -2,7 +2,7 @@
 
 This setup turns speech into clean text about 1.5 s after you stop talking. A local NVIDIA Parakeet model does the speech-to-text on your Mac. A small, cheap cloud model (Gemini 3.5 Flash-Lite through OpenRouter) fixes punctuation, filler words and domain terms.
 
-Tested on: OpenWhispr v1.12.2, macOS on Apple Silicon, English dictation.
+Tested with OpenWhispr v1.12.2, macOS on Apple Silicon, English dictation.
 
 ## Quick start
 
@@ -20,15 +20,16 @@ Claude Code users can also install the skill: copy `skills/openwhispr-prompt-bui
 | Path | What |
 |---|---|
 | `README.md` | This guide |
+| `docs/findings.md` | The research: delay causes, models compared, error mining, method |
 | `skills/openwhispr-prompt-builder/SKILL.md` | Agent instructions that build your personal prompt and dictionary |
 | `templates/speaker-rules.txt` | The rules block you add to the cleanup prompt |
 | `examples/dictionary-example.txt` | Example dictionary entries |
 | `scripts/get_default_prompt.sh` | Prints OpenWhispr's default cleanup prompt |
 | `scripts/check_files.py` | Checks your prompt and dictionary before you paste them |
 
-## Results we measured
+## Results
 
-Test: 85 real dictations from one English speaker (60 random + 25 full of domain terms). Reference text: corrected transcripts. WER = word error rate (lower is better).
+Measured on 85 real dictations from one English speaker. WER = word error rate (lower is better).
 
 | Setup | WER | Domain terms right | Delay after you stop (median / p90) |
 |---|---|---|---|
@@ -36,18 +37,7 @@ Test: 85 real dictations from one English speaker (60 random + 25 full of domain
 | **Parakeet Unified EN + Gemini 3.5 Flash-Lite (this guide)** | **9.6%** | **54/60** | **1.55 s / 3.19 s** |
 | Nemotron Streaming EN + Gemini 3.5 Flash-Lite | 14.8% | 53/60 | 1.06 s / 1.28 s |
 
-A second test on 103 held-out dictations showed what each part adds:
-
-| Setup | WER | Domain terms right |
-|---|---|---|
-| Parakeet only, no cleanup | 13.5% | 59/70 |
-| + default cleanup prompt | 11.3% | 60/70 |
-| + custom dictionary | 10.8% | 67/70 |
-| + custom prompt rules (this guide) | 10.0% | 67/70 |
-
-Cleanup step alone: 0.79 s median. Cost: about $0.64 per 1000 dictations.
-
-Cleanup models that did worse: Llama 3.3 70B, Gemini 3.1 Flash-Lite and gpt-oss-120b rewrite your sentences (+7 to 8 WER points). Qwen3 235B and Llama 4 Maverick were worse still.
+Cost: about $0.64 per 1000 dictations. Full research, other models tested and method: [docs/findings.md](docs/findings.md).
 
 ## What you need
 
@@ -103,7 +93,7 @@ What each rule fixed in our test:
 
 ## Step 5: Custom dictionary
 
-The app adds your dictionary to the cleanup prompt. Plain words help a little. Words with a hint about how they get misheard help most: domain terms went from 60/70 to 67/70.
+The app adds your dictionary to the cleanup prompt. Entries with a hint about how a word gets misheard raised correct domain terms from 60/70 to 67/70 in our test.
 
 1. Make a plain `.txt` file. One entry per line.
 2. Use this format: `Word (short context; misheard as A or B)`.

@@ -1,8 +1,8 @@
 # OpenWhispr setup: fast local speech-to-text + accurate AI cleanup
 
-This setup turns speech into clean text about 1.5 s after you stop talking. A local NVIDIA Parakeet model does the speech-to-text on your Mac. A small, cheap cloud model (Gemini 3.5 Flash-Lite through OpenRouter) fixes punctuation, filler words and domain terms.
+This setup turns speech into clean text about 1.5 s after you stop talking. A local NVIDIA Parakeet model does the speech-to-text on your computer (macOS or Windows). A small, cheap cloud model (Gemini 3.5 Flash-Lite through OpenRouter) fixes punctuation, filler words and domain terms.
 
-Tested with OpenWhispr v1.12.2, macOS on Apple Silicon, English dictation.
+Measured with OpenWhispr v1.12.2 on macOS (Apple Silicon), English dictation. Every step also covers Windows; see [Limits](#limits-of-this-guide).
 
 ## Quick start
 
@@ -13,7 +13,9 @@ Tested with OpenWhispr v1.12.2, macOS on Apple Silicon, English dictation.
    It reads your past dictations and agent conversations on your computer, finds your terms and how they get misheard, and writes a cleanup prompt and a dictionary for you to paste (Steps 4 and 5).
 3. Do Step 6 (live check).
 
-Claude Code users can also install the skill: copy `skills/openwhispr-prompt-builder` into `~/.claude/skills/`.
+Claude Code users can also install the skill: copy `skills/openwhispr-prompt-builder` into `~/.claude/skills/` (Windows: `%USERPROFILE%\.claude\skills\`).
+
+Commands below use `python3`. On Windows, use `py` instead (install Python 3 from python.org or `winget install Python.Python.3.12` if `py` is missing).
 
 ## Repo contents
 
@@ -24,8 +26,9 @@ Claude Code users can also install the skill: copy `skills/openwhispr-prompt-bui
 | `skills/openwhispr-prompt-builder/SKILL.md` | Agent instructions that build your personal prompt and dictionary |
 | `templates/speaker-rules.txt` | The rules block you add to the cleanup prompt |
 | `examples/dictionary-example.txt` | Example dictionary entries |
-| `scripts/get_default_prompt.sh` | Prints OpenWhispr's default cleanup prompt |
+| `scripts/get_default_prompt.py` | Prints OpenWhispr's default cleanup prompt (macOS, Windows, Linux) |
 | `scripts/check_files.py` | Checks your prompt and dictionary before you paste them |
+| `tests/`, `.github/workflows/` | Script tests, run in CI on Windows and macOS |
 
 ## Results
 
@@ -41,7 +44,7 @@ Cost: about $0.64 per 1000 dictations. Full research, other models tested and me
 
 ## What you need
 
-- A Mac with Apple Silicon (tested). Windows and Linux builds exist but were not tested.
+- macOS (Apple Silicon or Intel) or Windows 10/11 (x64). Linux builds exist too; this guide does not cover them.
 - About 650 MB of free disk space for the speech model.
 - An OpenRouter account with a few dollars of credit and an API key (openrouter.ai → Keys).
 
@@ -49,14 +52,23 @@ Cost: about $0.64 per 1000 dictations. Full research, other models tested and me
 
 OpenWhispr is free and open source (MIT): [github.com/OpenWhispr/openwhispr](https://github.com/OpenWhispr/openwhispr), [openwhispr.com](https://openwhispr.com).
 
-1. Install it, one of two ways:
-   - Download the `.dmg` from the [latest release](https://github.com/OpenWhispr/openwhispr/releases/latest) (`OpenWhispr-<version>-arm64.dmg` for Apple Silicon). Open it and drag OpenWhispr to Applications.
-   - Or with Homebrew: `brew install --cask openwhispr`
-2. Start OpenWhispr. The first-run setup asks for two macOS permissions. Allow both:
+Downloads: [latest release](https://github.com/OpenWhispr/openwhispr/releases/latest).
+
+**macOS**
+1. Download `OpenWhispr-<version>-arm64.dmg` (Apple Silicon) or `OpenWhispr-<version>.dmg` (Intel). Open it and drag OpenWhispr to Applications. Or use Homebrew: `brew install --cask openwhispr`.
+2. Start OpenWhispr. The first-run setup asks for two permissions. Allow both:
    - **Microphone**: to hear you.
    - **Accessibility**: to paste the text at your cursor. Drag OpenWhispr into System Settings → Privacy & Security → Accessibility, then turn it on.
-3. In the first-run setup, pick any options; Steps 1 to 3 below set the models.
-4. Note your dictation hotkey (Settings → Hotkeys).
+
+**Windows**
+1. Download `OpenWhispr-Setup-<version>.exe` and run it. The installer is signed by Gizmo Labs Inc. Keep the default install folder unless you need another.
+2. Start OpenWhispr from the Start menu. If it does not open a window, look for its icon in the system tray (the `^` arrow on the taskbar).
+3. Microphone: Windows Settings → Privacy & security → Microphone. Turn on "Microphone access" and "Let desktop apps access your microphone". Windows needs no Accessibility permission.
+4. The first time local transcription runs, Windows Firewall may ask about `sherpa-onnx-ws-win32-x64`. This is the local speech server; it only talks to OpenWhispr on your own computer. Either answer works.
+
+**Both**
+1. In the first-run setup, pick any options; Steps 1 to 3 below set the models.
+2. Note your dictation hotkey (Settings → Hotkeys).
 
 Check: in a text field, press the hotkey, say a few words, then press it again (or release it, if you chose hold mode). Text appears.
 
@@ -98,7 +110,7 @@ Faster path for Steps 4 and 5: see Quick start. The manual steps below do the sa
 5. Check: save your prompt and dictionary as files and run `python3 scripts/check_files.py prompt.txt dictionary.txt`.
 6. Save in Prompt Studio.
 
-No app at hand? `scripts/get_default_prompt.sh` prints the default prompt from the installed app.
+Or print it from the installed app: `python3 scripts/get_default_prompt.py` (add `--lang de` for another UI language).
 
 What each rule fixed in our test:
 - The dictionary rule lets the model use the hints from Step 5.
@@ -145,10 +157,13 @@ If a word is still wrong, add a hint line for it and import the file again. The 
 | Dictionary import adds fewer words than the file has | Entries over 100 characters, a backslash, or duplicates | Shorten or fix those lines |
 | Long dictations feel slow | Parakeet starts work only after you stop (about 1.8 s for 30 to 90 s of audio) | Use Nemotron Speech Streaming EN 0.6B |
 | Text is reworded too much | A different cleanup model, or Tone & Style is on | Use Gemini 3.5 Flash-Lite, turn Tone & Style off |
+| Windows: no window after start | The app starts in the system tray | Click the tray icon (`^` arrow on the taskbar) |
+| Windows: local transcription fails or the model "disappears" | Windows Defender or antivirus quarantined a bundled program | Add OpenWhispr to Settings → Virus & threat protection → Exclusions, then restart it |
+| Windows: no text pasted into an app run as administrator | Windows blocks input from a normal app into an elevated app | Run the target app normally, or run OpenWhispr as administrator too |
 
 ## Limits of this guide
 
 - Measured on one English speaker. Your error rate depends on your voice, microphone and vocabulary.
 - Parakeet Unified EN is English only. Other languages were not tested.
-- Tested on macOS on Apple Silicon only.
+- We measured on macOS (Apple Silicon) only. The Windows steps follow OpenWhispr's own docs and Windows build, which ships the same Parakeet and Nemotron models. Speed on Windows depends on your CPU: expect the speech step to take longer on older laptops.
 - The cleanup step sends your transcript text (not audio) to OpenRouter and Google. For a fully offline setup, turn cleanup off: expect about 13.5% WER instead of 10%.

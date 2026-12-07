@@ -54,6 +54,7 @@ def check_dictionary(path):
 def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
+    sys.stdout.reconfigure(encoding="utf-8")
     p_errors = check_prompt(sys.argv[1])
     d_errors, d_warnings, count = check_dictionary(sys.argv[2])
     for e in p_errors:

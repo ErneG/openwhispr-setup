@@ -14,7 +14,8 @@ Why this works: in our test, hint-style dictionary entries raised correct domain
 
 ## Rules
 
-- Read data only. Copy every database to a temp folder first and open the copy read-only. Change nothing in the apps.
+- Read data only. Copy every database to a temp folder with Python's `sqlite3` backup API (`src.backup(dst)`; it works while the app runs, on macOS and Windows), then open the copy read-only. Change nothing in the apps.
+- Use Python 3 for scripts so they run on macOS and Windows. On Windows the command is `py`; in this file read `python3` as `py` there.
 - The user's text stays on this computer. Only send it to the model provider you already run on.
 - The output files hold terms and short hints only, never sentences from the user's text.
 - Skip secrets (keys, tokens, passwords) and private details (health, money, addresses) in everything you read and write.
@@ -23,15 +24,15 @@ Why this works: in our test, hint-style dictionary entries raised correct domain
 
 ## Step 1: Collect the corpus
 
-Find each source below that exists. Note the row count of each. Paths are for macOS; on Windows the app data is under `%APPDATA%`, on Linux under `~/.config`.
+First detect the OS. Find each source below that exists. Note the row count of each. In Python, build paths with `os.path.expanduser` and `os.environ["APPDATA"]`.
 
 | Source | Where | What it gives |
 |---|---|---|
-| OpenWhispr history | `~/Library/Application Support/open-whispr/transcriptions.db`, table `transcriptions`: `raw_text` (speech model output) and `text` (cleaned), rows with `deleted_at IS NULL` | **Mishearings**: compare `raw_text` with `text` |
+| OpenWhispr history | macOS `~/Library/Application Support/open-whispr/transcriptions.db`; Windows `%APPDATA%\open-whispr\transcriptions.db`. Table `transcriptions`: `raw_text` (speech model output) and `text` (cleaned), rows with `deleted_at IS NULL` | **Mishearings**: compare `raw_text` with `text` |
 | OpenWhispr dictionary | same database, table `custom_dictionary`, column `word`, rows with `deleted_at IS NULL` | Terms the user already added |
-| Wispr Flow history (if used) | `~/Library/Application Support/Wispr Flow/flow.sqlite`, open with `?immutable=1`; table `History`: `asrText`, `formattedText`, `editedText` | **Mishearings**: `editedText` holds the user's own corrections, the best evidence |
-| Agent conversations | `~/.claude/projects/**/*.jsonl` (user messages only), `~/.codex/sessions/**/*.jsonl` (user messages only) | **Vocabulary**: correct spellings of the user's projects, tools, people |
-| Project names | folder names under the user's code folder (for example `~/Documents/GitHub`, `~/code`) | **Vocabulary**: repo and product names |
+| Wispr Flow history (if used) | macOS `~/Library/Application Support/Wispr Flow/flow.sqlite`; Windows: look under `%APPDATA%\Wispr Flow\` and `%LOCALAPPDATA%` for `flow.sqlite`. Open the copy with `?immutable=1`. Table `History`: `asrText`, `formattedText`, `editedText` | **Mishearings**: `editedText` holds the user's own corrections, the best evidence |
+| Agent conversations | `~/.claude/projects/**/*.jsonl` and `~/.codex/sessions/**/*.jsonl`, user messages only (Windows: same folders under `%USERPROFILE%`) | **Vocabulary**: correct spellings of the user's projects, tools, people |
+| Project names | folder names under the user's code folder (for example `~/Documents/GitHub`, `~/code`, `%USERPROFILE%\source\repos`) | **Vocabulary**: repo and product names |
 
 Done when: you have a table of sources with row counts, and at least one mishearing source (OpenWhispr or Wispr Flow) or you have told the user none exists. Without a mishearing source, the dictionary holds plain spellings only (no "misheard as" hints).
 
@@ -75,7 +76,7 @@ Done when: `python3 scripts/check_files.py` (run in Step 5) reports no DICTIONAR
 
 1. Get the base prompt, in this order:
    - If the user already uses a custom cleanup prompt, ask them to copy it from **Prompt Studio → Customize** and use that.
-   - Otherwise run `scripts/get_default_prompt.sh <ui language>` (default `en`; pass the `app.asar` path as the 2nd argument on Windows or Linux). It prints the same text as **Prompt Studio → View**.
+   - Otherwise run `python3 scripts/get_default_prompt.py --lang <ui language>` (default `en`). It finds the installed app on macOS and Windows (`--asar PATH` if it does not) and prints the same text as **Prompt Studio → View**.
 2. Insert the block from `templates/speaker-rules.txt` on the line just above the line that starts with `OUTPUT: exactly`. Fill the `<...>` parts from Step 3. Delete a line whose material you did not find.
 
 3. Keep the base prompt otherwise unchanged. It must still contain `{{agentName}}`.
